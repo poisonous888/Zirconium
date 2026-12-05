@@ -39,9 +39,19 @@ object ExampleModule : Module(
     private val map by MapSetting("Example Map Setting", mutableMapOf("Key1" to "Value1", "Key2" to "Value2"))
 
     // This is how you can register a HUD under the module
-    private val hud by HUD("Example HUD", desc = "This is a hud.") {
-        textDim("Hello, Odin HUD!", 0, 0) // This function automatically returns the width and height of the text rendered
-    }
+    private val hud by HUD(
+        "Example HUD", "This is a hud.",
+        // example is shown in the hud edit screen
+        example = {textDim("Hello, Odin Edit Screen!", 0, 0)},
+        // render is shown everywhere else
+        render = {textDim("Hello, Odin HUD!", 0, 0)}
+    )
+    // For HUDs that just contain text, you can use a texthud
+    private val textHud by TextHUD(
+        "Example HUD", "This is a hud.",
+        example = {"Hello, Odin Edit Screen!"},
+        line = {"Hello, Odin HUD!"}
+    )
 
     init {
         on<TickEvent.End> {

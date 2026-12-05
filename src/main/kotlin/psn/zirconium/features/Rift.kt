@@ -23,11 +23,11 @@ object Rift : DynamicModule(
     islands = listOf(Island.Rift)
 ) {
     private val announce by BooleanSetting("Kill Timeout",true,"")
-    private val puffHud by HUD("HUD","") {example->
-        if(example)return@HUD textDim("Spawns: 12 - Gravity Time: 120",0,0)
-        if(!active)return@HUD 0 to 0
-        textDim(curString,0,0)
-    }
+    private val puffHud by TextHUD(
+        "HUD","",
+        example = {"Spawns: 12 - Gravity Time: 120"},
+        line = {if(!active)null else curString}
+    )
     var curString=""
     var headCount=0
     var killCount=0

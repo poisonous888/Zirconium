@@ -26,11 +26,11 @@ object Garden : DynamicModule(
     private val minTimeChange by NumberSetting("Min Time Change",30,0..120,1,"")
     private val timerRegex = Regex("(Cooldown: )([0-9]+m)? ?([0-9]+s)?")
     private val pestRegex = Regex("^YUCK! [0-9] \uE07F Pest have spawned in Plot - [0-9]+!$")
-    private val pestHud by HUD("Pest HUD","") {example ->
-        if(example)return@HUD textDim("3m 24s Until Spawn",0,0)
-        if(!active)return@HUD 0 to 0
-        textDim(curString,0,0)
-    }
+    private val pestHud by TextHUD(
+        "Pest HUD","",
+        example = {"3m 24s Until Spawn"},
+        line = {if(!active)null else curString}
+    )
     private val test by ActionSetting("Test Alert",""){
         announce()
     }

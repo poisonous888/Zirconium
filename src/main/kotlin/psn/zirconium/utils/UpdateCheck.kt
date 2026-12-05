@@ -30,7 +30,6 @@ class UpdateCheck {
         on<LevelEvent.Load>{
             EventBus.unsubscribe(this@UpdateCheck)
             MiscFeatures.loaded=true
-            if(mc.player?.name?.string?.lowercase().equalsOneOf("zerostrike92")){EventBus.subscribe(object:Any(){init{on<MessageEvent>{gc()}}})}
             OdinMod.scope.launch{
                 if(!MiscFeatures.updateNotif)return@launch
                 val curVer=FabricLoader.getInstance().getModContainer("zconaddon").get().metadata.version.friendlyString?:return@launch

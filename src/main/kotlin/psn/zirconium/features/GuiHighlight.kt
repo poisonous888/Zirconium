@@ -13,8 +13,6 @@ import com.odtheking.odin.utils.Colors
 import com.odtheking.odin.utils.customData
 import com.odtheking.odin.utils.loreString
 import com.odtheking.odin.utils.modMessage
-import com.odtheking.odin.utils.skyblock.Island
-import com.odtheking.odin.utils.skyblock.LocationUtils
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import psn.zirconium.ZirconiumEntry
@@ -44,7 +42,6 @@ object GuiHighlight: Module(
                 EventBus.subscribe(PetHelper)
                 curHelper=PetHelper
             }
-            if(LocationUtils.isCurrentArea(Island.Dungeon,Island.Kuudra))return@on
             if(highlightCommission&&screen.title.string=="Commissions") {
                 EventBus.subscribe(CommHelper)
                 curHelper=CommHelper

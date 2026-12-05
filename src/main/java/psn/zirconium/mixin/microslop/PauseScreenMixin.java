@@ -1,6 +1,6 @@
 package psn.zirconium.mixin.microslop;
 
-import com.odtheking.odin.clickgui.ClickGUI;
+import com.odtheking.odin.features.impl.render.ClickGUIModule;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.layouts.FrameLayout;
 import net.minecraft.client.gui.layouts.GridLayout;
@@ -12,6 +12,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -60,7 +61,7 @@ public abstract class PauseScreenMixin extends Screen{
         ).width(98).build();
         
         var mod_options=Button.builder(
-            Component.literal("Odin Config..."), _ -> minecraft.gui.setScreen(ClickGUI.INSTANCE)
+            Component.literal("Odin Config..."), _ -> setOdinConfig()
         ).width(98).build();
         
         var disconnect=Button.builder(
@@ -86,6 +87,10 @@ public abstract class PauseScreenMixin extends Screen{
         FrameLayout.alignInRectangle(gridLayout, 0, 0, this.width, this.height, 0.5F, 0.25F);
         gridLayout.visitWidgets(this::addRenderableWidget);
         ci.cancel();
+    }
+    @Unique private void setOdinConfig(){
+        ClickGUIModule.INSTANCE.onEnable();
+        //minecraft.setScreenAndShow(OdinMod.INSTANCE.getClickGUI());
     }
     
     @Inject(method = "createPauseMenu",at=@At(value="HEAD"), cancellable=true)

@@ -97,7 +97,7 @@ object CustomCommands: AsyncSave, Module(
     }
     fun saveAliasChanges(){
         modMessage("Commands will be reloaded when you swap lobbies",zcon)
-        config.save()
+        configUnique.save()
     }
     
     //--//--//--//--//--//--//--//--//--//--//--//--//--//--//--//--//--//--//--//--//--//--//
@@ -112,7 +112,7 @@ object CustomCommands: AsyncSave, Module(
         return null
     }
     fun saveLoadKeybinds(){
-        config.save()
+        configUnique.save()
         loadKeybinds()
     }
     fun loadKeybinds(){
@@ -302,5 +302,5 @@ object CustomCommands: AsyncSave, Module(
     fun unabled() {
         if(!enabled) modMessage("§cCustom Commands Module is disabled, custom keybinds will not function but can be modified","")
     }
-    override val config=ModuleConfig("CustomCommands.json")
+    override val configUnique=ModuleConfig("CustomCommands.json")
 }

@@ -99,7 +99,7 @@ object Timers: AsyncSave, Module(
         }
     }
     fun saveLoad(){
-        config.save()
+        configUnique.save()
         load()
     }
     fun load(){
@@ -132,11 +132,9 @@ object Timers: AsyncSave, Module(
             checkTimers()
         }
         on<LocationChangeEvent>{
-            if(LocationUtils.isCurrentArea(Island.Dungeon,Island.Kuudra,Island.Mineshaft)){
-                EventBus.unsubscribe(ConstCheck)
-            }
-            else{
-                EventBus.subscribe(ConstCheck)
+            when(LocationUtils.currentArea){
+                Island.Dungeon,Island.Kuudra,Island.Mineshaft->EventBus.unsubscribe(ConstCheck)
+                else->EventBus.subscribe(ConstCheck)
             }
         }
     }
@@ -151,7 +149,7 @@ object Timers: AsyncSave, Module(
         }
     }
     
-    override val config=ModuleConfig("Dailies.json")
+    override val configUnique=ModuleConfig("Dailies.json")
     fun printCommands(){
         modMessage("Timers",zcon)
         modMessage(" | /daily add 24h <name> <regex...> : creates a new daily that resets at midnight","")

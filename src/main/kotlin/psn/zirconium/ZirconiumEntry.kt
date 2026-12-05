@@ -37,7 +37,7 @@ object ZirconiumEntry: ClientModInitializer {
         )
         println("Zirconium has entered the chat")
         ModuleManager.registerModules(ModuleConfig("Zirconium.json"),*modules.filter{it !is AsyncSave}.toTypedArray())
-        modules.filter{it is AsyncSave}.forEach{ModuleManager.registerModules((it as AsyncSave).config,it)}
+        modules.filter{it is AsyncSave}.forEach{ModuleManager.registerModules((it as AsyncSave).configUnique,it)}
         EventBus.subscribe(UpdateCheck())
         EventBus.subscribe(LocationCheck)
     }
@@ -48,6 +48,6 @@ fun modMessageJava(msg:String){
     modMessage(msg,zcon)
 }
 interface AsyncSave {
-    val config:ModuleConfig
+    val configUnique:ModuleConfig
 }
 const val zcon="§4Zcon §8»§r "

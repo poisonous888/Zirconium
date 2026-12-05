@@ -12,6 +12,7 @@ import com.odtheking.odin.events.core.onSend
 import com.odtheking.odin.features.Module
 import com.odtheking.odin.utils.Colors
 import com.odtheking.odin.utils.render.text
+import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.network.protocol.Packet
 import psn.zirconium.ZirconiumEntry
 import java.util.concurrent.CopyOnWriteArrayList
@@ -72,35 +73,31 @@ object PacketChecker : Module(
     
     //--//--//--//--//--//--//--//--//--//--//--//--//--//--//--//--//--//--//--//--//--//--//
     
-    val clientHud by HUD("Clientbound Hud",""){_->
+    fun render(gui:GuiGraphicsExtractor,list:List<PacketStore>,bottom:String):Pair<Int,Int>{
         var curLine=0
-        packetBuffer.forEach {
-            if(it.incoming.not())return@forEach
-            text("${it.count} : ${it.name}", 0, curLine,clientCol)
+        list.forEach {
+            gui.text("${it.count} : ${it.name}", 0, curLine,if(it.incoming)clientCol else serverCol)
             curLine+=8
         }
-        text("Recent Clientbound", 0, curLine,clientCol)
-        80 to curLine
+        gui.text(bottom,0,curLine,clientCol)
+        return 80 to curLine
     }
-    val serverHud by HUD("Serverbound Hud",""){_->
-        var curLine=0
-        packetBuffer.forEach {
-            if(it.incoming)return@forEach
-            text("${it.count} : ${it.name}", 0, curLine,serverCol)
-            curLine+=8
-        }
-        text("Recent Serverbound", 0, curLine,serverCol)
-        80 to curLine
-    }
-    val combinedHud by HUD("Combined Hud","MAKE SURE YOU CAN SEE THE \"Max Packets Shown\" WHEN MOVING OR IT WILL CRASH YOUR GAME"){_->
-        var curLine=0
-        (if(packetBuffer.size>maxOnScreen)packetBuffer.takeLast(maxOnScreen) else packetBuffer).forEach{
-            text("${it.count} : ${it.name}", 0, curLine,if(it.incoming)clientCol else serverCol)
-            curLine+=8
-        }
-        text("Recent Packets", 0, curLine,Colors.MINECRAFT_DARK_PURPLE)
-        80 to curLine
-    }
+    val clientHud by HUD(
+        "Clientbound Hud","",
+        example = {render(this,packetBuffer.filter{it.incoming},"Recent Clientbound")},
+        render = {render(this,packetBuffer.filter{it.incoming},"Recent Clientbound")}
+    )
+    val serverHud by HUD(
+        "Serverbound Hud","",
+        example = {render(this,packetBuffer.filter{!it.incoming},"Recent Serverbound")},
+        render = {render(this,packetBuffer.filter{!it.incoming},"Recent Serverbound")}
+    )
+    val combinedHud by HUD(
+        "Combined Hud","",
+        example = {render(this,packetBuffer.takeLast(maxOnScreen),"Recent Packets")},
+        render = {render(this,packetBuffer.takeLast(maxOnScreen),"Recent Packets")}
+    )
+    
     val maxOnScreen by NumberSetting("Max Packets Shown",80,1..100,1,"")
     val logPackets by BooleanSetting("Log Packets",false,"")
     val reset by ActionSetting("Reset",""){

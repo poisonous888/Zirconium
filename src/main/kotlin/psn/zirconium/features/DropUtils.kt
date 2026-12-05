@@ -120,13 +120,13 @@ object DropUtils: AsyncSave, Module(
             uidList.remove(id)
             modMessage("§4Removed ${item.hoverName.string} From UUID Protection", zcon)
             alert("")
-            config.save()
+            configUnique.save()
             return
         }
         uidList.add(id)
         modMessage("§2Added ${item.hoverName.string} To UUID Protection", zcon)
         alert("")
-        config.save()
+        configUnique.save()
     }
     fun sbidNew(item: ItemStack){
         if(!item.customData.contains("id")){
@@ -138,13 +138,13 @@ object DropUtils: AsyncSave, Module(
             sbidList.remove(id)
             modMessage("§4Removed ${item.hoverName.string} From Skyblock ID Protection", zcon)
             alert("")
-            config.save()
+            configUnique.save()
             return
         }
         sbidList.add(id)
         modMessage("§2Added ${item.hoverName.string} To Skyblock ID Protection", zcon)
         alert("")
-        config.save()
+        configUnique.save()
     }
     fun getHoveredInv():ItemStack?{
         val item=(mc.gui.screen() as? AbstractContainerScreen<*>)?.hoveredSlot?.item?:return null
@@ -208,5 +208,5 @@ object DropUtils: AsyncSave, Module(
         //modMessage("Disabling Drop Utils Prevents Using Keybinds To Modify Protected List, But Due To It Relying On A Mixin, It Will Still Function")
         super.onDisable()
     }
-    override val config=ModuleConfig("DropUtils.json")
+    override val configUnique=ModuleConfig("DropUtils.json")
 }

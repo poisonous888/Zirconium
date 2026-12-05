@@ -26,6 +26,6 @@
         "fabricloader":">=${loader_version}",
         "fabric-api":"*",
         "fabric-language-kotlin":"*",
-        "odin":">=${odin_version}"
+        "odin":"*"
     }
 }

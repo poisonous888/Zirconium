@@ -37,13 +37,13 @@ dependencies {
     //implementation(files("libs/${File("libs").listFiles()?.get(0)?.name}"))
     //swap to local if jitpack breaks again
 
-    property("minecraft_lwjgl_version").let { lwjglVersion ->
-        implementation("org.lwjgl:lwjgl-nanovg:$lwjglVersion")
-
-        listOf("windows", "linux", "macos", "macos-arm64").forEach { os ->
-            implementation("org.lwjgl:lwjgl-nanovg:$lwjglVersion:natives-$os")
-        }
-    }
+//    property("minecraft_lwjgl_version").let { lwjglVersion ->
+//        implementation("org.lwjgl:lwjgl-nanovg:$lwjglVersion")
+//
+//        listOf("windows", "linux", "macos", "macos-arm64").forEach { os ->
+//            implementation("org.lwjgl:lwjgl-nanovg:$lwjglVersion:natives-$os")
+//        }
+//    }
 }
 
 loom {

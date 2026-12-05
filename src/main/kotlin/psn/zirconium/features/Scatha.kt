@@ -5,7 +5,6 @@ import com.odtheking.odin.events.core.on
 import com.odtheking.odin.events.core.onReceive
 import com.odtheking.odin.utils.alert
 import com.odtheking.odin.utils.modMessage
-import com.odtheking.odin.utils.render.textDim
 import com.odtheking.odin.utils.skyblock.Island
 import net.minecraft.network.protocol.game.ClientboundSoundPacket
 import net.minecraft.sounds.SoundEvents
@@ -19,11 +18,12 @@ object Scatha : DynamicModule(
     category = ZirconiumEntry.zconCat,
     islands = listOf(Island.CrystalHollows)
 ) {
-    val hud by HUD("Hud",""){example->
-        if(example) return@HUD textDim("§aCooldown 600",0,0)
-        if(!active)return@HUD 0 to 0
-        textDim(if(time==-1)"§cREADY" else "§aCooldown $time",0,0)
-    }
+    val hud by TextHUD(
+        "Hud",
+        "",
+        example = {"§aCooldown 600"},
+        line = {if(!active)null else if(time==-1)"§cREADY" else "§aCooldown $time"}
+    )
     var time=-1
     
     init {

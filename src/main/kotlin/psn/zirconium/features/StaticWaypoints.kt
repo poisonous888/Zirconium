@@ -56,7 +56,7 @@ object StaticWaypoints: AsyncSave, Module(
         val confirm = storage[island]?.add(Waypoint(name, BlockPos(x,y,z),color)) ?: false
         if(confirm){
             modMessage("Added Waypoint $name at x:$x y:$y z:$z")
-            config.save()
+            configUnique.save()
         }
         else{ modMessage("Failed To Add Waypoint") }
     }
@@ -65,18 +65,18 @@ object StaticWaypoints: AsyncSave, Module(
         storage[island]?.removeIf { it.name==name }
         if(storage[island]?.isEmpty() ?: false) storage.remove(island)
         modMessage("Removed Waypoint $name")
-        config.save()
+        configUnique.save()
     }
     fun clearIsland(){ clearIsland(LocationUtils.currentArea) }
     fun clearIsland(island: Island){
         storage.remove(island)
         modMessage("Cleared Waypoints on Island $island")
-        config.save()
+        configUnique.save()
     }
     fun clearAll(){
         storage.clear()
         modMessage("Cleared All Waypoints")
-        config.save()
+        configUnique.save()
     }
     fun list(){ list(LocationUtils.currentArea) }
     fun list(island: Island){
@@ -167,7 +167,7 @@ object StaticWaypoints: AsyncSave, Module(
             }
         }
     }
-    override val config=ModuleConfig("StaticWaypoints.json")
+    override val configUnique=ModuleConfig("StaticWaypoints.json")
     private val colorStringMap=mapOf(
         "white" to Colors.WHITE,
         "black" to Colors.BLACK,
