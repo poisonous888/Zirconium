@@ -2,6 +2,8 @@ package psn.zirconium.features
 
 import com.odtheking.odin.clickgui.settings.RenderableSetting.Companion.withDependency
 import com.odtheking.odin.clickgui.settings.impl.*
+import com.odtheking.odin.events.TickEvent
+import com.odtheking.odin.events.core.on
 import com.odtheking.odin.features.Module
 import com.odtheking.odin.utils.modMessage
 import psn.zirconium.ZirconiumEntry
@@ -12,9 +14,23 @@ object ChatUtils: Module(
     description = "Copy Chat, Compact Chat, Etc",
     category = ZirconiumEntry.zconCat
 ) {
-    @JvmStatic val copyChat by BooleanSetting("Copy Chat",false,"Copy hovered chat message to clipboard when you click it")
-    @JvmStatic val msgOnCopy by BooleanSetting("Message On Copy",false,"").withDependency { copyChat }
-    @JvmStatic val copyModifier by SelectorSetting("Copy Chat Modifier",Modifier.CONTROL,"").withDependency { copyChat }
+    @JvmStatic val timestamp by BooleanSetting("Include Time",false,"")
+    @JvmStatic val noClear by BooleanSetting("Dont Clear Chat",false,"")
+    @JvmStatic val infLines by BooleanSetting("No Chat Limit",false,"")
+    @JvmStatic val noResetScroll by BooleanSetting("Dont Reset Scroll",false,"")
+    
+    init{
+        on<TickEvent.End>{
+            modMessage("sent",zcon)
+        }
+    }
+    
+    //--//--//--//--//--//--//--//--//--//--//--//--//--//--//--//--//--//--//--//--//--//--//
+    
+    private val copycat by DropdownSetting("Copy", desc = "")
+    @JvmStatic val copyChat by BooleanSetting("Copy Chat",false,"Copy hovered chat message to clipboard when you click it").withDependency { copycat }
+    @JvmStatic val msgOnCopy by BooleanSetting("Message On Copy",false,"").withDependency { copycat }
+    @JvmStatic val copyModifier by SelectorSetting("Copy Chat Modifier",Modifier.CONTROL,"").withDependency { copycat }
     @JvmStatic val formatRegex=Regex("§.")
     enum class Modifier{
         CONTROL,
@@ -25,18 +41,12 @@ object ChatUtils: Module(
     
     //--//--//--//--//--//--//--//--//--//--//--//--//--//--//--//--//--//--//--//--//--//--//
     
-    @JvmStatic val timestamp by BooleanSetting("Include Time",false,"")
-    @JvmStatic val noClear by BooleanSetting("Dont Clear Chat",false,"")
-    @JvmStatic val infLines by BooleanSetting("No Chat Limit",false,"")
-    @JvmStatic val noResetScroll by BooleanSetting("Dont Reset Scroll",false,"")
-    
-    //--//--//--//--//--//--//--//--//--//--//--//--//--//--//--//--//--//--//--//--//--//--//
-    
-    @JvmStatic val compact by BooleanSetting("Compact Chat",false,"")
-    @JvmStatic val compactNumbers by BooleanSetting("Compact Numbers",false,"")
+    private val compactcat by DropdownSetting("Compact", desc = "")
+    @JvmStatic val compact by BooleanSetting("Compact Chat",false,"").withDependency { compactcat }
+    @JvmStatic val compactNumbers by BooleanSetting("Compact Numbers",false,"").withDependency { compactcat }
     @JvmStatic val numberRegex=Regex("[0-9.,]+")
-    @JvmStatic val hideBlank by BooleanSetting("Hide Blank",false,"")
-    @JvmStatic val separators by SelectorSetting("Separator Mode",Seperator.ALL,"")
+    @JvmStatic val hideBlank by BooleanSetting("Hide Blank",false,"").withDependency { compactcat }
+    @JvmStatic val separators by SelectorSetting("Separator Mode",Seperator.ALL,"").withDependency { compactcat }
     enum class Seperator{
         HIDE,
         COMPACT,

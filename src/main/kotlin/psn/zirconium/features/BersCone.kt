@@ -1,6 +1,7 @@
 package psn.zirconium.features
 
 import com.mojang.blaze3d.vertex.PoseStack
+import com.mojang.blaze3d.vertex.VertexConsumer
 import com.mojang.math.Axis
 import com.odtheking.odin.OdinMod.mc
 import com.odtheking.odin.clickgui.settings.RenderableSetting.Companion.withDependency
@@ -11,14 +12,12 @@ import com.odtheking.odin.events.core.on
 import com.odtheking.odin.features.Module
 import com.odtheking.odin.utils.*
 import com.odtheking.odin.utils.handlers.schedule
-import com.odtheking.odin.utils.render.PrimitiveRenderer
 import com.odtheking.odin.utils.skyblock.Island
 import com.odtheking.odin.utils.skyblock.LocationUtils
 import com.odtheking.odin.utils.skyblock.dungeon.DungeonClass
 import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
 import net.minecraft.client.renderer.rendertype.RenderTypes
 import net.minecraft.world.phys.Vec3
-import org.joml.Vector3f
 import psn.zirconium.ZirconiumEntry
 import psn.zirconium.zcon
 import kotlin.math.cos
@@ -95,11 +94,11 @@ object BersCone:Module(
             if(lawnmower){
                 context.submitNodeCollector().submitCustomGeometry(poseStack, RenderTypes.LINES) { pose, buffer ->
                     val rgba=lawnColor.rgba
-                    PrimitiveRenderer.renderVector(
+                    line(
                         pose,
                         buffer,
-                        Vector3f(x,y,z),
-                        Vec3(-1.0,0.0,0.0),
+                        x,y,z
+                        ,x,y-1,z,
                         rgba,
                         rgba,
                         25f
@@ -138,11 +137,11 @@ fun RenderExtractEvent.drawTiltedCircle(
     
     context.submitNodeCollector().submitCustomGeometry(poseStack, RenderTypes.LINES) { pose, buffer ->
         fun segment(from: Vec3, to: Vec3) {
-            PrimitiveRenderer.renderVector(
+            line(
                 pose,
                 buffer,
-                Vector3f(from.x.toFloat(), from.y.toFloat(), from.z.toFloat()),
-                to.subtract(from),
+                from.x.toFloat(), from.y.toFloat(), from.z.toFloat(),
+                to.x.toFloat(),to.y.toFloat(),to.z.toFloat(),
                 rgba,
                 rgba,
                 thickness
@@ -172,10 +171,23 @@ fun RenderExtractEvent.drawTiltedCircle(
 
 //TODO remove bc itll be in odin eventually
 
-fun RenderExtractEvent.cameraRelativePose(offset: Vec3 = Vec3.ZERO): PoseStack {
+fun RenderExtractEvent.cameraRelativePose(): PoseStack {
     val camera = mc.gameRenderer.mainCamera().position()
     val poseStack = context.poseStack()
     poseStack.pushPose()
-    poseStack.translate(offset.x - camera.x, offset.y - camera.y, offset.z - camera.z)
+    poseStack.translate(-camera.x, -camera.y, -camera.z)
     return poseStack
+}
+
+fun line(
+    pose: PoseStack.Pose, buffer: VertexConsumer,
+    x0: Float, y0: Float, z0: Float,
+    x1: Float, y1: Float, z1: Float,
+    rgba0: Int, rgba1: Int, width: Float
+) {
+    val dx = x1 - x0
+    val dy = y1 - y0
+    val dz = z1 - z0
+    buffer.addVertex(pose, x0, y0, z0).setColor(rgba0).setNormal(pose, dx, dy, dz).setLineWidth(width)
+    buffer.addVertex(pose, x1, y1, z1).setColor(rgba1).setNormal(pose, dx, dy, dz).setLineWidth(width)
 }

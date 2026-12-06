@@ -1,4 +1,4 @@
-package psn.zirconium.mixin;
+package psn.zirconium.mixin.chat;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.client.Minecraft;
@@ -118,11 +118,17 @@ public class ChatMixin{
         else lookup.clear();
     }
     
-//    @Inject(method="resetChatScroll",at=@At("HEAD"), cancellable=true)
-//    private void noScroll(CallbackInfo ci){
-//        if(ChatUtils.getNoResetScroll())ci.cancel();
-//        modMessageJava("scrolled");
-//    }
+    @Inject(method="resetChatScroll",at=@At("HEAD"), cancellable=true)
+    private void noScroll(CallbackInfo ci){
+        if(ChatUtils.getNoResetScroll()){
+            
+            ci.cancel();
+        }
+    }
+    @Inject(method="scrollChat",at=@At("HEAD"), cancellable=true)
+    private void noScroll1(CallbackInfo ci){
+        if(ChatUtils.getNoResetScroll())ci.cancel();
+    }
     
     //props to https://modrinth.com/mod/morechathistory
     

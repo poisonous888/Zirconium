@@ -51,8 +51,8 @@ object ChatRules: AsyncSave, Module(
     val presetCat by DropdownSetting("Preset Rules",desc="")
     val pickAlert by BooleanSetting("Pickaxe ability alert",false,"").withDependency { presetCat }
     val pickAlertEnd by BooleanSetting("Pickaxe ability done alert",false,"").withDependency { presetCat && pickAlert }
-    val pickReg=Regex("(Mining Speed Boost|Pickobulus|Anomalous Desire|Maniac Miner|Gemstone Infusion|Sheer Force) is now available!")
-    val pickEndReg=Regex("Your (Mining Speed Boost|Anomalous Desire|Maniac Miner|Gemstone Infusion|Sheer Force) has expired!")
+    val pickReg=Regex("(Mining Speed Boost|Pickobulus|Tunnel Vision|Maniac Miner|Gemstone Infusion|Sheer Force) is now available!")
+    val pickEndReg=Regex("Your (Mining Speed Boost|Tunnel Vision|Maniac Miner|Gemstone Infusion|Sheer Force) has expired!")
     val abilityHider by BooleanSetting("Ability damage hider",false,"").withDependency { presetCat }
     val abilityReg=Regex("^Your [A-Za-z ]+ hit [0-9]+ (enemies|enemy) for [0-9,.]+ damage\\.$")
     val blocksInWayHider by BooleanSetting("Blocks in the way hider",false,"").withDependency { presetCat }
@@ -228,7 +228,7 @@ object ChatRules: AsyncSave, Module(
     )
     private val loadedManips = mutableListOf<Manip>()
     fun saveLoad(){
-        config.save()
+        configUnique.save()
         load()
     }
     fun load(){
@@ -386,5 +386,5 @@ object ChatRules: AsyncSave, Module(
     fun unabled(){
         if(!enabled)modMessage("§cChat Utils Module is disabled, custom chat rules will not function but can be modified","")
     }
-    override val config=ModuleConfig("ChatRules.json")
+    override val configUnique=ModuleConfig("ChatRules.json")
 }
