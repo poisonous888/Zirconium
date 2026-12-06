@@ -34,6 +34,7 @@ object ZirconiumEntry: ClientModInitializer {
             //Timers,
             BersCone,
             Scatha,
+            PostEffect,
         )
         println("Zirconium has entered the chat")
         ModuleManager.registerModules(ModuleConfig("Zirconium.json"),*modules.filter{it !is AsyncSave}.toTypedArray())

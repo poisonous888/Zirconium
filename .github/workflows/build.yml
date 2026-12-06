@@ -24,7 +24,7 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: build
-        run: ./gradlew build
+        run: ./gradlew build --no-configuration-cache
 
       - name: capture build artifacts
         uses: actions/upload-artifact@v7.0.1
