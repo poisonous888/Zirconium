@@ -1,18 +1,22 @@
 package psn.zirconium.features
 
+import com.github.stivais.commodore.Commodore
 import com.odtheking.odin.OdinMod
 import com.odtheking.odin.clickgui.settings.RenderableSetting.Companion.withDependency
 import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
 import com.odtheking.odin.clickgui.settings.impl.ColorSetting
 import com.odtheking.odin.clickgui.settings.impl.DropdownSetting
+import com.odtheking.odin.clickgui.settings.impl.MapSetting
 import com.odtheking.odin.clickgui.settings.impl.StringSetting
 import com.odtheking.odin.events.core.onReceive
 import com.odtheking.odin.features.Module
+import com.odtheking.odin.features.impl.render.ClickGUIModule.PanelData
 import com.odtheking.odin.utils.Colors
 import net.minecraft.network.protocol.common.ClientboundResourcePackPushPacket
 import net.minecraft.network.protocol.common.ServerboundResourcePackPacket
 import org.joml.Vector3f
 import psn.zirconium.ZirconiumEntry
+import psn.zirconium.utils.onCommand
 
 object MiscFeatures : Module(
     name = "Misc Features",
@@ -20,6 +24,7 @@ object MiscFeatures : Module(
     category = ZirconiumEntry.zconCat
 ) {
     val updateNotif by BooleanSetting("Update Notification",true,"")
+    val panelSetting by MapSetting("Panel Data", mutableMapOf<String, PanelData>())
     
     val loadCat by DropdownSetting("Load",desc="")
     private val noPackPush by BooleanSetting("No Server Packs",false,"disables servers downloading and forcing a resource pack").withDependency { loadCat }
@@ -75,6 +80,15 @@ object MiscFeatures : Module(
 //    }.withDependency { visualCat }
     
     init {
+        onCommand {
+            Commodore("zcon","zirconium"){
+                runs {
+                    mc.schedule {
+                        mc.setScreenAndShow(ZirconiumEntry.clickGUI)
+                    }
+                }
+            }
+        }
         onReceive<ClientboundResourcePackPushPacket>{
             if(!noPackPush)return@onReceive
             val connection=mc.player?.connection?.connection?:ZirconiumEntry.connection

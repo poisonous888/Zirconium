@@ -1,9 +1,12 @@
 package psn.zirconium
 
+import com.odtheking.odin.clickgui.ClickGUI
+import com.odtheking.odin.clickgui.ui.Panel
 import com.odtheking.odin.config.ModuleConfig
 import com.odtheking.odin.events.core.EventBus
 import com.odtheking.odin.features.Category
 import com.odtheking.odin.features.ModuleManager
+import com.odtheking.odin.features.impl.render.ClickGUIModule.PanelData
 import com.odtheking.odin.utils.modMessage
 import net.fabricmc.api.ClientModInitializer
 import net.minecraft.network.Connection
@@ -12,8 +15,8 @@ import psn.zirconium.utils.LocationCheck
 import psn.zirconium.utils.UpdateCheck
 
 object ZirconiumEntry: ClientModInitializer {
-    override fun onInitializeClient() {
-        val modules=listOf(
+    val modules by lazy {
+        listOf(
             CustomCommands,
             Garden,
             MiscFeatures,
@@ -36,14 +39,24 @@ object ZirconiumEntry: ClientModInitializer {
             Scatha,
             PostEffect,
         )
+    }
+    override fun onInitializeClient() {
         println("Zirconium has entered the chat")
         ModuleManager.registerModules(ModuleConfig("Zirconium.json"),*modules.filter{it !is AsyncSave}.toTypedArray())
         modules.filter{it is AsyncSave}.forEach{ModuleManager.registerModules((it as AsyncSave).configUnique,it)}
-        EventBus.subscribe(UpdateCheck())
-        EventBus.subscribe(LocationCheck)
+        listOf(
+            UpdateCheck(),
+            LocationCheck,
+        ).forEach{EventBus.subscribe(it)}
     }
     val zconCat=Category.custom("Zirconium",860,10)
     @JvmStatic var connection: Connection?=null
+    val clickGUI: ClickGUI by lazy {
+        ClickGUI(modules.groupBy { it.category }.map { (category, modules) ->
+            val data=MiscFeatures.panelSetting.getOrPut(category.name) { PanelData(category.x, category.y) }
+            Panel(category, modules, data)
+        })
+    }
 }
 fun modMessageJava(msg:String){
     modMessage(msg,zcon)
