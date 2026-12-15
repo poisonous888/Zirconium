@@ -41,5 +41,8 @@
         "render.LivingEntitySwingMixin",
         "render.RenderItemMixin",
         "render.SwingMixin"
+    ],
+    "mixins":[
+        "OdinClickguiMixin"
     ]
 }

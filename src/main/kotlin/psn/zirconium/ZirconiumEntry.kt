@@ -6,6 +6,7 @@ import com.odtheking.odin.config.ModuleConfig
 import com.odtheking.odin.events.core.EventBus
 import com.odtheking.odin.features.Category
 import com.odtheking.odin.features.ModuleManager
+import com.odtheking.odin.features.impl.render.ClickGUIModule
 import com.odtheking.odin.features.impl.render.ClickGUIModule.PanelData
 import com.odtheking.odin.utils.modMessage
 import net.fabricmc.api.ClientModInitializer
@@ -51,9 +52,15 @@ object ZirconiumEntry: ClientModInitializer {
     }
     val zconCat=Category.custom("Zirconium",860,10)
     @JvmStatic var connection: Connection?=null
-    val clickGUI: ClickGUI by lazy {
+    val zconClickGUI: ClickGUI by lazy {
         ClickGUI(modules.groupBy { it.category }.map { (category, modules) ->
-            val data=MiscFeatures.panelSetting.getOrPut(category.name) { PanelData(category.x, category.y) }
+            val data=ClickGUIModule.panelSetting.getOrPut(category.name) { PanelData(category.x, category.y) }
+            Panel(category, modules, data)
+        })
+    }
+    val combinedClickGUI: ClickGUI by lazy {
+        ClickGUI(ModuleManager.modules.values.groupBy { it.category }.map { (category, modules) ->
+            val data=ClickGUIModule.panelSetting.getOrPut(category.name) { PanelData(category.x, category.y) }
             Panel(category, modules, data)
         })
     }

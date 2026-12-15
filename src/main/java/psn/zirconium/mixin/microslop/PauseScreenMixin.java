@@ -1,6 +1,5 @@
 package psn.zirconium.mixin.microslop;
 
-import com.odtheking.odin.features.impl.render.ClickGUIModule;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.layouts.FrameLayout;
 import net.minecraft.client.gui.layouts.GridLayout;
@@ -16,6 +15,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import psn.zirconium.ZirconiumEntry;
 import psn.zirconium.features.MiscFeatures;
 
 @Mixin(PauseScreen.class)
@@ -89,8 +89,7 @@ public abstract class PauseScreenMixin extends Screen{
         ci.cancel();
     }
     @Unique private void setOdinConfig(){
-        ClickGUIModule.INSTANCE.onEnable();
-        //minecraft.setScreenAndShow(OdinMod.INSTANCE.getClickGUI());
+        minecraft.setScreenAndShow(ZirconiumEntry.INSTANCE.getCombinedClickGUI());
     }
     
     @Inject(method = "createPauseMenu",at=@At(value="HEAD"), cancellable=true)

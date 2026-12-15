@@ -6,11 +6,9 @@ import com.odtheking.odin.clickgui.settings.RenderableSetting.Companion.withDepe
 import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
 import com.odtheking.odin.clickgui.settings.impl.ColorSetting
 import com.odtheking.odin.clickgui.settings.impl.DropdownSetting
-import com.odtheking.odin.clickgui.settings.impl.MapSetting
 import com.odtheking.odin.clickgui.settings.impl.StringSetting
 import com.odtheking.odin.events.core.onReceive
 import com.odtheking.odin.features.Module
-import com.odtheking.odin.features.impl.render.ClickGUIModule.PanelData
 import com.odtheking.odin.utils.Colors
 import net.minecraft.network.protocol.common.ClientboundResourcePackPushPacket
 import net.minecraft.network.protocol.common.ServerboundResourcePackPacket
@@ -23,18 +21,16 @@ object MiscFeatures : Module(
     description = "Random small stuff that dosent need a dedicated module",
     category = ZirconiumEntry.zconCat
 ) {
-    val updateNotif by BooleanSetting("Update Notification",true,"")
-    val panelSetting by MapSetting("Panel Data", mutableMapOf<String, PanelData>())
+    val updateNotif by BooleanSetting("Update Notification",true,"reminds you to update")
     
     val loadCat by DropdownSetting("Load",desc="")
     private val noPackPush by BooleanSetting("No Server Packs",false,"disables servers downloading and forcing a resource pack").withDependency { loadCat }
     private val noRequiredPacks by BooleanSetting("No Required Packs",false,"you can remove any resource pack you want, just dont remove the minecraft pack ;}").withDependency { loadCat }
     @JvmStatic val noLoadingScreen by BooleanSetting("No Loading Screen",false,"disables the loading screen ").withDependency { loadCat }
-    //@JvmStatic val odinDevModules by BooleanSetting("Odin Dev Modules",false,"REQUIRES RESTART enables developer modules in odin WONT SAVE IF YOU TURN OFF").withDependency { loadCat }
-    
-    var loaded=false
-    @JvmStatic val canRemovePacks get()= noRequiredPacks&&loaded
     val dynamicLoading by BooleanSetting("Dynamic Module Loading",true,"dynamically loads island specific modules").withDependency { loadCat }
+    @JvmStatic val overrideOdin by BooleanSetting("Merge Config",true,"makes zcon show in odin's config").withDependency { loadCat }
+    @JvmStatic val canRemovePacks get()= noRequiredPacks&&loaded
+    var loaded=false
     
     val renderCat by DropdownSetting("Render",desc="")
     @JvmStatic val noRecipeBook by BooleanSetting("No Recipe Book",false,"removes recipe book from inv").withDependency { renderCat }
@@ -43,24 +39,18 @@ object MiscFeatures : Module(
     //TODO @JvmStatic val noSkyFog by BooleanSetting("No Sky Fog",false,"removes the fog from being far away from something").withDependency { renderCat }
     @JvmStatic val noBreakParticles by BooleanSetting("No Block Break Particles",false,"removes the particles when breaking blocks").withDependency { renderCat }
     
-    
     val gameCat by DropdownSetting("Gameplay",desc="")
     @JvmStatic val closeSign by BooleanSetting("Close Sign On Enter", false,"closes Sign GUI's When The Enter Key Is Pressed").withDependency { gameCat }
     @JvmStatic val noRawInput by BooleanSetting("Disable Raw Input", false,"disabled raw input, making mouse movement respect acceleration").withDependency { gameCat }
     @JvmStatic val invertHotbarScroll by BooleanSetting("Invert Hotbar Scroll", false,"flips the scrolling direction of the hotbar with the scroll wheel").withDependency { gameCat }
     @JvmStatic val noMicroSlop by BooleanSetting("No Microslop",false,"cleans up the title and pause menu").withDependency { gameCat }
     @JvmStatic val titleText by StringSetting("Title Text","Hello World!",desc="cleans up the title and pause menu", placeholder = "").withDependency { gameCat && noMicroSlop }
-//    private val sbapiFix by BooleanSetting("Sbapi Profile Fix",false,"fixes errors caused by unknown profile in sbapi").withDependency { gameCat }
-//    private val profile by StringSetting("Profile","", desc = "", placeholder = "").withDependency { gameCat }
-//    @JvmStatic val limitHudFps by BooleanSetting("Limit Hud FPS",false,"Exordium").withDependency { gameCat }
-//    @JvmStatic val hudFps by NumberSetting("Hud FPS",30,1,120,1,"").withDependency { gameCat&&limitHudFps }
 //    private val trimCommandOnFail by BooleanSetting("Trim commands on fail",false,"when a command fails, removes the last character and tries again until it succeeds or the command is empty")
 //    private val maxTrim by NumberSetting("Max Trim",1,1,10,1,"").withDependency { trimCommandOnFail }
 //    private val trimCmdDelay by NumberSetting("Trim Delay",5,0,20,1,"").withDependency { trimCommandOnFail }
 //    private val comFailReg=Regex("^Unknown command\\. Type \"/help\" for help\\. \\('([a-zA-Z0-9 ]+)'\\)$")
     
     val visualCat by DropdownSetting("Visual",desc="")
-    //@JvmStatic val whiteCrosshair by BooleanSetting("White Crosshair",false,"removes the colored effect from the crosshair").withDependency { visualCat }
     @JvmStatic val diagonalWalk by BooleanSetting("Diagonal Backwards Walk",false,"1.8.9 backwards walking").withDependency { visualCat }
     @JvmStatic val customCapePhysics by BooleanSetting("Cape Physics",false,"1.8.9 adjacent cape physics").withDependency { visualCat }
     @JvmStatic val noSky by BooleanSetting("No Sky Effects",false,"").withDependency { visualCat }
@@ -84,7 +74,10 @@ object MiscFeatures : Module(
             Commodore("zcon","zirconium"){
                 runs {
                     mc.schedule {
-                        mc.setScreenAndShow(ZirconiumEntry.clickGUI)
+                        mc.setScreenAndShow(
+                            if(overrideOdin) ZirconiumEntry.combinedClickGUI
+                            else ZirconiumEntry.zconClickGUI
+                        )
                     }
                 }
             }
