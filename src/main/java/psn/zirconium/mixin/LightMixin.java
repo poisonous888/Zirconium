@@ -24,7 +24,7 @@ public class LightMixin{
     @Shadow private boolean needsUpdate;
     @Shadow @Final private GameRenderer renderer;
     @Shadow @Final private Minecraft minecraft;
-    @Unique private Vector3fc lightColor=new Vector3f(1,1,1);
+    @Unique private final Vector3fc lightColor=new Vector3f(1,1,1);
     
     @Inject(method="extract",at=@At(value="HEAD"), cancellable=true)
     public void extract(LightmapRenderState renderState, float partialTicks, CallbackInfo ci) {

@@ -7,7 +7,6 @@ import com.odtheking.odin.events.core.onReceive
 import com.odtheking.odin.utils.alert
 import com.odtheking.odin.utils.handlers.schedule
 import com.odtheking.odin.utils.modMessage
-import com.odtheking.odin.utils.render.textDim
 import com.odtheking.odin.utils.sendCommand
 import com.odtheking.odin.utils.skyblock.Island
 import net.minecraft.network.protocol.game.ClientboundSoundPacket

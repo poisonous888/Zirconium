@@ -2,13 +2,10 @@ package psn.zirconium.utils
 
 import com.google.gson.JsonObject
 import com.odtheking.odin.OdinMod
-import com.odtheking.odin.OdinMod.mc
 import com.odtheking.odin.events.LevelEvent
-import com.odtheking.odin.events.MessageEvent
 import com.odtheking.odin.events.ScreenEvent
 import com.odtheking.odin.events.core.EventBus
 import com.odtheking.odin.events.core.on
-import com.odtheking.odin.utils.equalsOneOf
 import com.odtheking.odin.utils.modMessage
 import com.odtheking.odin.utils.network.WebUtils.fetchJson
 import kotlinx.coroutines.launch
@@ -18,7 +15,6 @@ import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.HoverEvent
 import psn.zirconium.features.MiscFeatures
 import psn.zirconium.zcon
-import java.lang.System.gc
 import java.net.URI
 
 class UpdateCheck {
