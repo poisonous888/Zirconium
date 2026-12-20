@@ -3,6 +3,7 @@
     "minVersion":"0.8",
     "package":"psn.zirconium.mixin",
     "compatibilityLevel":"JAVA_25",
+    "plugin":"psn.zirconium.utils.MixinCheck",
     "injectors":{
         "defaultRequire":1
     },
@@ -43,6 +44,7 @@
         "render.SwingMixin"
     ],
     "mixins":[
-        "OdinClickguiMixin"
+        "OdinClickguiMixin",
+        "RrlsMixin"
     ]
 }

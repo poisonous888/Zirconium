@@ -21,6 +21,7 @@ repositories {
     google()
     mavenCentral()
     maven("https://jitpack.io")
+    maven("https://api.modrinth.com/maven")
     maven("https://pkgs.dev.azure.com/djtheredstoner/DevAuth/_packaging/public/maven/v1")
 }
 
@@ -32,6 +33,7 @@ dependencies {
 
     runtimeOnly("me.djtheredstoner:DevAuth-fabric:${property("devauth_version")}")
     implementation("com.github.stivais:Commodore:${property("commodore_version")}")
+    implementation("maven.modrinth:rrls:${property("rrls_version")}")
     
     implementation("com.github.odtheking:odinFabric:${property("odin_version")}")
     //implementation(files("libs/${File("libs").listFiles()?.get(0)?.name}"))
@@ -49,30 +51,26 @@ dependencies {
 loom {
     accessWidenerPath = rootProject.file("src/main/resources/zcon.accesswidener")
     runConfigs.named("client") {
-        isIdeConfigGenerated = true
-        vmArg("-Dmixin.debug.export=true")
-        vmArg("-Ddevauth.enabled=true")
-        vmArg("-Ddevauth.account=main")
-        vmArg("-XX:+AllowEnhancedClassRedefinition")
-        
-//        vmArgs.addAll(
-//            arrayOf(
-//                "-Dmixin.debug.export=true",
-//                "-Ddevauth.enabled=true",
-//                "-Ddevauth.account=main",
-//                "-XX:+AllowEnhancedClassRedefinition"
-//            )
-//        )
+        generateRunConfig.set(true)
+        jvmArguments.addAll(
+            "-Dmixin.debug.export=true",
+            "-Ddevauth.enabled=true",
+            "-Ddevauth.account=main",
+            "-Dfabric.log.disableAnsi=false",
+            "-XX:StackShadowPages=32",
+            "-XX:+AllowEnhancedClassRedefinition",
+            "-XX:+IgnoreUnrecognizedVMOptions",
+        )
     }
 
     runConfigs.named("server") {
-        isIdeConfigGenerated = false
+        generateRunConfig.set(false)
     }
 }
 
 afterEvaluate {
     loom.runs.named("client") {
-        vmArg("-javaagent:${configurations.compileClasspath.get().find { it.name.contains("sponge-mixin") }}")
+        jvmArguments.add("-javaagent:${configurations.compileClasspath.get().find { it.name.contains("sponge-mixin") }}")
     }
 }
 
