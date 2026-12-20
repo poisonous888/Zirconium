@@ -143,7 +143,7 @@ object Timers: AsyncSave, Module(
             onReceive<ClientboundPlayerInfoUpdatePacket>{
                 checkTimers()
             }
-            on<MessageEvent>{
+            on<MessageEvent.Chat>{
                 checkProced(message)
             }
         }

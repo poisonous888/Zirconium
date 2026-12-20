@@ -28,7 +28,7 @@ object Garden : DynamicModule(
     private val pestHud by TextHUD(
         "Pest HUD","",
         example = {"3m 24s Until Spawn"},
-        line = {if(!active)null else curString}
+        line = {if(!subscribed)null else curString}
     )
     private val test by ActionSetting("Test Alert",""){
         announce()
@@ -42,14 +42,14 @@ object Garden : DynamicModule(
             }
         }
     }
-    var curString=""
-    var curTime=0
-    var timeDiff=0
-    var spawned=false
-    var announced=true
-    fun processTabList(tabListEntries:List<String>){
-        for(entry in tabListEntries) {
-            timerRegex.find(entry)?.destructured?.let {(_,mins,secs) ->
+    private var curString=""
+    private var curTime=0
+    private var timeDiff=0
+    private var spawned=false
+    private var announced=true
+    private fun processTabList(tabListEntries:List<String>){
+        tabListEntries.forEach {
+            timerRegex.find(it)?.destructured?.let {(_,mins,secs) ->
                 val newMins=mins.substringBefore("m").toIntOrNull()?:0
                 val newSecs=secs.substringBefore("s").toIntOrNull()?:0
                 val newTime=newMins*60+newSecs
@@ -100,7 +100,7 @@ object Garden : DynamicModule(
             val tabListEntries=entries().mapNotNull{it.displayName?.string}.ifEmpty {return@onReceive}
             processTabList(tabListEntries)
         }
-        on<MessageEvent>{
+        on<MessageEvent.Chat>{
             if(pestRegex.containsMatchIn(message)){
                 spawned=true
                 modMessage("spawned!")

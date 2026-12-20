@@ -22,7 +22,7 @@ object Scatha : DynamicModule(
         "Hud",
         "",
         example = {"§aCooldown 600"},
-        line = {if(!active)null else if(time==-1)"§cREADY" else "§aCooldown $time"}
+        line = {if(!subscribed)null else if(time==-1)"§cREADY" else "§aCooldown $time"}
     )
     var time=-1
     

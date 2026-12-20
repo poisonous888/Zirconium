@@ -25,7 +25,7 @@ object Rift : DynamicModule(
     private val puffHud by TextHUD(
         "HUD","",
         example = {"Spawns: 12 - Gravity Time: 120"},
-        line = {if(!active)null else curString}
+        line = {if(!subscribed)null else curString}
     )
     var curString=""
     var headCount=0
@@ -35,7 +35,7 @@ object Rift : DynamicModule(
         modMessage("Get Potion",zcon)
     }
     init {
-        on<MessageEvent>{
+        on<MessageEvent.Chat>{
             modMessage(message)
             if(message.contains("vending machine")){
                 modMessage("Captured Gravity Buff",zcon)

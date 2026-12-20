@@ -12,31 +12,48 @@ import psn.zirconium.features.MiscFeatures
 import psn.zirconium.zcon
 
 object LocationCheck {
-    private val locationList=mutableListOf<DynamicModule>()
-    fun registerDynamic(module:DynamicModule){
-        locationList.add(module)
+    private val dynCache=mutableMapOf<Dyn,List<Island>>()
+    fun registerDynamic(dyn:Dyn,islands:List<Island>){
+        dynCache[dyn]=islands
     }
     init {
         on<LocationChangeEvent> {
             if(!MiscFeatures.dynamicLoading){
-                locationList.forEach{
-                    EventBus.subscribe(it)
-                    it.active=true
+                dynCache.keys.forEach{
+                    trySetSubbedStatus(it,true)
                 }
                 return@on
             }
-            locationList.forEach{
-                if(it.enabled&&it.islands.any{loc->loc==LocationUtils.currentArea}) {
-                    EventBus.subscribe(it)
-                    it.active=true
-                    modMessage("Loaded ${it.name} module",zcon)
-                }
-                else{
-                    EventBus.unsubscribe(it)
-                    it.active=false
-                }
+            dynCache.forEach{
+                trySetSubbedStatus(it.key,it.value.contains(LocationUtils.currentArea))
             }
         }
+    }
+    private fun trySetSubbedStatus(obj:Dyn,on:Boolean){
+        if(on&&obj.isActive()){
+            EventBus.subscribe(obj)
+            obj.subscribed=true
+            obj.getLoadedMessage()?.let{modMessage(it,zcon)}
+        }
+        else{
+            EventBus.unsubscribe(obj)
+            obj.subscribed=false
+        }
+    }
+}
+interface Dyn{
+    fun isActive():Boolean
+    fun getLoadedMessage():String?
+    var subscribed:Boolean
+}
+abstract class DynamicObject(
+    islands:List<Island>
+):Dyn{
+    constructor(vararg islands:Island):this(islands.toList())
+    override fun isActive()=true
+    override var subscribed=false
+    init {
+        LocationCheck.registerDynamic(this,islands)
     }
 }
 abstract class DynamicModule(
@@ -44,13 +61,15 @@ abstract class DynamicModule(
     description:String,
     category:Category,
     val islands:List<Island>
-):Module(
+):Dyn,Module(
     name = name,
     description = description,
     category = category
 ){
-    var active=false
+    override fun isActive()=enabled
+    override fun getLoadedMessage()="Loaded $name module"
+    override var subscribed=false
     init {
-        LocationCheck.registerDynamic(this)
+        LocationCheck.registerDynamic(this,islands)
     }
 }
