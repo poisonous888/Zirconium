@@ -39,6 +39,7 @@ object ZirconiumEntry: ClientModInitializer {
             BersCone,
             Scatha,
             PostEffect,
+            Mining,
         )
     }
     override fun onInitializeClient() {

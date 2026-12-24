@@ -49,10 +49,6 @@ object ChatRules: AsyncSave, Module(
     //--//--//--//--//--//--//--//--//--//--//--//--//--//--//--//--//--//--//--//--//--//--//
     
     val presetCat by DropdownSetting("Preset Rules",desc="")
-    val pickAlert by BooleanSetting("Pickaxe ability alert",false,"").withDependency { presetCat }
-    val pickAlertEnd by BooleanSetting("Pickaxe ability done alert",false,"").withDependency { presetCat && pickAlert }
-    val pickReg=Regex("(Mining Speed Boost|Pickobulus|Tunnel Vision|Maniac Miner|Gemstone Infusion|Sheer Force) is now available!")
-    val pickEndReg=Regex("Your (Mining Speed Boost|Tunnel Vision|Maniac Miner|Gemstone Infusion|Sheer Force) has expired!")
     val abilityHider by BooleanSetting("Ability damage hider",false,"").withDependency { presetCat }
     val abilityReg=Regex("^Your [A-Za-z ]+ hit [0-9]+ (enemies|enemy) for [0-9,.]+ damage\\.$")
     val blocksInWayHider by BooleanSetting("Blocks in the way hider",false,"").withDependency { presetCat }
@@ -247,8 +243,6 @@ object ChatRules: AsyncSave, Module(
         if(blocksInWayHider)loadedManips.add(Manip(blocksInWayReg,true))
         if(grandmaHider)loadedManips.add(Manip(grandmaReg,true))
         if(cooldownHider)loadedManips.add(Manip(cooldownReg,true))
-        if(pickAlert)loadedManips.add(Manip(pickReg,false,"§4Ability"))
-        if(pickAlertEnd)loadedManips.add(Manip(pickEndReg,false,"§aAbility Over"))
     }
     fun stripReg(s:String):String{return s.replace("/[#-.]|[[-^]|[?|{}]/g", "\\$&")}
     init{

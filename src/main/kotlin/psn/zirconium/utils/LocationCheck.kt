@@ -15,6 +15,7 @@ object LocationCheck {
     private val dynCache=mutableMapOf<Dyn,List<Island>>()
     fun registerDynamic(dyn:Dyn,islands:List<Island>){
         dynCache[dyn]=islands
+        println("REGESTERED DYNAMIC THING $dyn WITH ISLANDS $islands")
     }
     init {
         on<LocationChangeEvent> {
@@ -46,15 +47,11 @@ interface Dyn{
     fun getLoadedMessage():String?
     var subscribed:Boolean
 }
-abstract class DynamicObject(
-    islands:List<Island>
-):Dyn{
-    constructor(vararg islands:Island):this(islands.toList())
+abstract class DynamicObject:Dyn{
+    //constructor(vararg islands:Island):this(islands.toList())
     override fun isActive()=true
     override var subscribed=false
-    init {
-        LocationCheck.registerDynamic(this,islands)
-    }
+    fun register(islands:List<Island>)=LocationCheck.registerDynamic(this,islands)
 }
 abstract class DynamicModule(
     name:String,
