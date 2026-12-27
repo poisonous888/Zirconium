@@ -114,7 +114,7 @@ object PostEffect : Module(
     fun parsePostEffect(post:String):Identifier?{
         val identifier=Identifier.tryParse(post)
         if(identifier==null){
-            if(debug)modMessage("Couldent find posteffect $post")
+            if(debug)modMessage("Couldent find posteffect $post",zcon)
         }
         return identifier
     }

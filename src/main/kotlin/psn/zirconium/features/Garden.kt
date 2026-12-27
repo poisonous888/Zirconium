@@ -103,7 +103,7 @@ object Garden : DynamicModule(
         on<MessageEvent.Chat>{
             if(pestRegex.containsMatchIn(message)){
                 spawned=true
-                modMessage("spawned!")
+                modMessage("spawned!",zcon)
             }
         }
     }

@@ -19,6 +19,7 @@ import net.minecraft.util.Mth
 import psn.zirconium.AsyncSave
 import psn.zirconium.ZirconiumEntry
 import psn.zirconium.utils.onCommand
+import psn.zirconium.zcon
 import java.util.Locale.getDefault
 
 object StaticWaypoints: AsyncSave, Module(
@@ -55,7 +56,7 @@ object StaticWaypoints: AsyncSave, Module(
         storage[island] ?: storage.set(island, mutableListOf())
         val confirm = storage[island]?.add(Waypoint(name, BlockPos(x,y,z),color)) ?: false
         if(confirm){
-            modMessage("Added Waypoint $name at x:$x y:$y z:$z")
+            modMessage("Added Waypoint $name at x:$x y:$y z:$z",zcon)
             configUnique.save()
         }
         else{ modMessage("Failed To Add Waypoint") }

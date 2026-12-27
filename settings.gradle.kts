@@ -5,14 +5,14 @@ pluginManagement {
         mavenCentral()
         gradlePluginPortal()
         maven("https://maven.fabricmc.net/")
-        maven("https://jitpack.io")
+        //maven("https://jitpack.io")
     }
 
-    val loom_version: String by settings
-    val kotlin_version: String by settings
+    val loomVersion = providers.gradleProperty("loom_version").get()
+    val kotlinVersion = providers.gradleProperty("kotlin_version").get()
 
     plugins {
-        id("net.fabricmc.fabric-loom") version loom_version
-        kotlin("jvm") version kotlin_version
+        id("net.fabricmc.fabric-loom") version loomVersion
+        kotlin("jvm") version kotlinVersion
     }
 }
