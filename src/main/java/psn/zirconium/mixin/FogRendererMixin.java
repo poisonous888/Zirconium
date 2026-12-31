@@ -28,3 +28,12 @@ public abstract class FogRendererMixin{
 //    }
 
 }
+
+//@Mixin(Camera.class)
+//public abstract class FogCameraMixin{
+//    @Inject(method="getFluidInCamera",at=@At("HEAD"), cancellable=true)
+//    private static void noFog(CallbackInfoReturnable<FogType> cir){
+//        if(!MiscFeatures.getNoLiquidFog())return;
+//        cir.setReturnValue(FogType.NONE);
+//    }
+//}
