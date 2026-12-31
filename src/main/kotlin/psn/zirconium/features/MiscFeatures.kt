@@ -3,16 +3,14 @@ package psn.zirconium.features
 import com.github.stivais.commodore.Commodore
 import com.odtheking.odin.OdinMod
 import com.odtheking.odin.clickgui.settings.RenderableSetting.Companion.withDependency
-import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
-import com.odtheking.odin.clickgui.settings.impl.ColorSetting
-import com.odtheking.odin.clickgui.settings.impl.DropdownSetting
-import com.odtheking.odin.clickgui.settings.impl.StringSetting
+import com.odtheking.odin.clickgui.settings.impl.*
 import com.odtheking.odin.events.core.onReceive
 import com.odtheking.odin.features.Module
 import com.odtheking.odin.utils.Colors
+import net.minecraft.client.renderer.fog.FogData
 import net.minecraft.network.protocol.common.ClientboundResourcePackPushPacket
 import net.minecraft.network.protocol.common.ServerboundResourcePackPacket
-import org.joml.Vector3f
+import net.minecraft.world.effect.MobEffects
 import psn.zirconium.ZirconiumEntry
 import psn.zirconium.utils.onCommand
 
@@ -32,13 +30,6 @@ object MiscFeatures : Module(
     @JvmStatic val canRemovePacks get()= noRequiredPacks&&loaded
     var loaded=false
     
-    val renderCat by DropdownSetting("Render",desc="")
-    @JvmStatic val noRecipeBook by BooleanSetting("No Recipe Book",false,"removes recipe book from inv").withDependency { renderCat }
-    @JvmStatic val noPotionEffects by BooleanSetting("No Potion Effects",false,"removes the potion effect display from the inventory and the main hud").withDependency { renderCat }
-    @JvmStatic val noLiquidFog by BooleanSetting("No Liquid Fog",false,"removes the fog from being underwater or under lava").withDependency { renderCat }
-    //TODO @JvmStatic val noSkyFog by BooleanSetting("No Sky Fog",false,"removes the fog from being far away from something").withDependency { renderCat }
-    @JvmStatic val noBreakParticles by BooleanSetting("No Block Break Particles",false,"removes the particles when breaking blocks").withDependency { renderCat }
-    
     val gameCat by DropdownSetting("Gameplay",desc="")
     @JvmStatic val closeSign by BooleanSetting("Close Sign On Enter", false,"closes Sign GUI's When The Enter Key Is Pressed").withDependency { gameCat }
     @JvmStatic val noRawInput by BooleanSetting("Disable Raw Input", false,"disabled raw input, making mouse movement respect acceleration").withDependency { gameCat }
@@ -50,24 +41,39 @@ object MiscFeatures : Module(
 //    private val trimCmdDelay by NumberSetting("Trim Delay",5,0,20,1,"").withDependency { trimCommandOnFail }
 //    private val comFailReg=Regex("^Unknown command\\. Type \"/help\" for help\\. \\('([a-zA-Z0-9 ]+)'\\)$")
     
+    val fogSkyCat by DropdownSetting("Sky and Fog",desc="")
+    @JvmStatic val customFog by BooleanSetting("Custom Fog",false,"").withDependency { fogSkyCat }
+    @JvmStatic val customFogLimit by BooleanSetting("Max Fog Distance",false,"").withDependency { fogSkyCat && customFog }
+    private val fogLimit by NumberSetting("Fog Distance",50f,0..200,1,"").withDependency { fogSkyCat && customFog && customFogLimit }
+    private val skyColor by ColorSetting("Sky Color",Colors.MINECRAFT_AQUA,false,"").withDependency { fogSkyCat }
+    @JvmStatic val noSky by BooleanSetting("No Sky Effects",false,"").withDependency { fogSkyCat }
+    @JvmStatic val fullBright by BooleanSetting("Fullbright",false,"").withDependency { fogSkyCat }
+    @JvmStatic val lightColor by ColorSetting("Light Color",Colors.WHITE,false,"").withDependency { fogSkyCat&&fullBright }
+    
+    val fogData=FogData()
+    @JvmStatic fun newFogData():FogData{
+        fogData.color.set(skyColor.redFloat,skyColor.greenFloat,skyColor.blueFloat,1f)
+        val dist=when{
+            mc.player?.hasEffect(MobEffects.BLINDNESS)==true->5f
+            mc.player?.hasEffect(MobEffects.DARKNESS)==true->15f
+            customFogLimit->fogLimit
+            else->69420f
+        }
+        fogData.environmentalStart = dist
+        fogData.environmentalEnd = 0f
+        fogData.renderDistanceStart = dist
+        fogData.renderDistanceEnd = 0f
+        fogData.skyEnd = 100f
+        fogData.cloudEnd = 100f
+        return fogData
+    }
+    
     val visualCat by DropdownSetting("Visual",desc="")
     @JvmStatic val diagonalWalk by BooleanSetting("Diagonal Backwards Walk",false,"1.8.9 backwards walking").withDependency { visualCat }
     @JvmStatic val customCapePhysics by BooleanSetting("Cape Physics",false,"1.8.9 adjacent cape physics").withDependency { visualCat }
-    @JvmStatic val noSky by BooleanSetting("No Sky Effects",false,"").withDependency { visualCat }
-    @JvmStatic val customSkyColor by BooleanSetting("Custom Sky/Fog Color",false,"").withDependency { visualCat }
-    @JvmStatic val skyColor by ColorSetting("Sky Color",Colors.MINECRAFT_AQUA,false,"").withDependency { visualCat&&customSkyColor }
-    @JvmStatic val fullbright by BooleanSetting("Fullbright",false,"").withDependency { visualCat }
-    private val lightColor by ColorSetting("Light Color",Colors.WHITE,false,"").withDependency { visualCat&&fullbright }
-    @JvmStatic val lightVec get()=Vector3f(lightColor.redFloat,lightColor.greenFloat,lightColor.blueFloat)
-//    @JvmStatic val weather by SelectorSetting("Weather Type","Vanilla",listOf("Vanilla","Clear","Rain","Snow"),"").withDependency { visualCat }
-//    @JvmStatic val setWeatherStats by BooleanSetting("Set Weather Stats",false,"").withDependency { visualCat }
-//    @JvmStatic val weatherIntensity by NumberSetting("Weather Intensity",1f,0,1,0.01,"").withDependency { visualCat, setWeatherStats }
-//    @JvmStatic val weatherRadius by NumberSetting("Weather Radius",1,0,10,1,"").withDependency { visualCat, setWeatherStats }
-//    @JvmStatic val customBiomeColor by BooleanSetting("Custom Biome Color",false,"").withDependency { visualCat }
-//    @JvmStatic val biomeColor by ColorSetting("Biome Color",Colors.WHITE,false,"").withDependency { visualCat&&customBiomeColor }
-//    val updateBiomeColors by ActionSetting("Update Biome Colors",""){
-//        mc.levelRenderer.allChanged()
-//    }.withDependency { visualCat }
+    @JvmStatic val noRecipeBook by BooleanSetting("No Recipe Book",false,"removes recipe book from inv").withDependency { visualCat }
+    @JvmStatic val noPotionEffects by BooleanSetting("No Potion Effects",false,"removes the potion effect display from the inventory and the main hud").withDependency { visualCat }
+    @JvmStatic val noBreakParticles by BooleanSetting("No Block Break Particles",false,"removes the particles when breaking blocks").withDependency { visualCat }
     
     init {
         onCommand {

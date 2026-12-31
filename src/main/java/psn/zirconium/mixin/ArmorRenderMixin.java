@@ -16,7 +16,6 @@ public abstract class ArmorRenderMixin{
     private static void disableLayers(LivingEntity entity, EquipmentSlot slot, CallbackInfoReturnable<ItemStack> cir){
         if(HideArmor.checkIfRenderable(slot)){
             cir.setReturnValue(ItemStack.EMPTY);
-            cir.cancel();
         }
     }
 }

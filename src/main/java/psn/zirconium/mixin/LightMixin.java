@@ -28,7 +28,7 @@ public class LightMixin{
     
     @Inject(method="extract",at=@At(value="HEAD"), cancellable=true)
     public void extract(LightmapRenderState renderState, float partialTicks, CallbackInfo ci) {
-        if(!MiscFeatures.getFullbright())return;
+        if(!MiscFeatures.getFullBright())return;
         ci.cancel();
         renderState.needsUpdate = this.needsUpdate;
         if (this.needsUpdate) {
@@ -48,8 +48,12 @@ public class LightMixin{
                 renderState.blockLightTint = lightColor;
                 renderState.skyLightColor = lightColor;
                 renderState.nightVisionColor = lightColor;
-                renderState.ambientColor = MiscFeatures.getLightVec();
-                //renderState.ambientColor = lightColor;
+                final var lightColor = MiscFeatures.getLightColor();
+                renderState.ambientColor = new Vector3f(
+                    lightColor.getRedFloat(),
+                    lightColor.getBlueFloat(),
+                    lightColor.getGreenFloat()
+                );
                 
                 profiler.pop();
                 this.needsUpdate = false;
